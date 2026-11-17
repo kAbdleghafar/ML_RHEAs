@@ -42,16 +42,16 @@ STRUCTURES = [
     ("Ti", "bcc", 3, 3.25 / BOHR, None, [("Ti", "0 0 0")], "crystal", (20, 20, 20)),
     ("Ti", "hcp", 4, 2.92 / BOHR, 1.58, [("Ti", p) for p in HCP], "crystal", (18, 18, 11)),
     ("Zr", "bcc", 3, 3.57 / BOHR, None, [("Zr", "0 0 0")], "crystal", (20, 20, 20)),
-    ("Zr", "hcp", 4, 3.21 / BOHR, 1.60, [("Zr", p) for p in HCP], "crystal", (17, 17, 11)),
+    ("Zr", "hcp", 4, 3.21 / BOHR, 1.60, [("Zr", p) for p in HCP], "crystal", (15, 15, 9)),
     ("Hf", "bcc", 3, 3.52 / BOHR, None, [("Hf", "0 0 0")], "crystal", (20, 20, 20)),
-    ("Hf", "hcp", 4, 3.17 / BOHR, 1.58, [("Hf", p) for p in HCP], "crystal", (17, 17, 11)),
+    ("Hf", "hcp", 4, 3.17 / BOHR, 1.58, [("Hf", p) for p in HCP], "crystal", (15, 15, 9)),
     ("Mo", "bcc", 3, 3.13 / BOHR, None, [("Mo", "0 0 0")], "crystal", (20, 20, 20)),
+    ("ZrMo2", "C15", 2, 7.55 / BOHR, None, [("Zr", p) for p in C15_A] + [("Mo", p) for p in C15_B], "alat", (6, 6, 6)),
+    ("HfMo2", "C15", 2, 7.50 / BOHR, None, [("Hf", p) for p in C15_A] + [("Mo", p) for p in C15_B], "alat", (6, 6, 6)),
+    ("Ti", "omega", 4, 4.57 / BOHR, 0.62, [("Ti", p) for p in OMEGA], "crystal", (10, 10, 16)),
+    ("Zr", "omega", 4, 5.03 / BOHR, 0.62, [("Zr", p) for p in OMEGA], "crystal", (10, 10, 16)),
     ("Ta", "bcc", 3, 3.29 / BOHR, None, [("Ta", "0 0 0")], "crystal", (20, 20, 20)),
     ("Nb", "bcc", 3, 3.29 / BOHR, None, [("Nb", "0 0 0")], "crystal", (20, 20, 20)),
-    ("ZrMo2", "C15", 2, 7.55 / BOHR, None, [("Zr", p) for p in C15_A] + [("Mo", p) for p in C15_B], "alat", (8, 8, 8)),
-    ("HfMo2", "C15", 2, 7.50 / BOHR, None, [("Hf", p) for p in C15_A] + [("Mo", p) for p in C15_B], "alat", (8, 8, 8)),
-    ("Ti", "omega", 4, 4.57 / BOHR, 0.62, [("Ti", p) for p in OMEGA], "crystal", (12, 12, 19)),
-    ("Zr", "omega", 4, 5.03 / BOHR, 0.62, [("Zr", p) for p in OMEGA], "crystal", (11, 11, 18)),
 ]
 
 

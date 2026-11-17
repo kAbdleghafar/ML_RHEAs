@@ -1,0 +1,12 @@
+element,structure,natoms,E_Ry_cell,E_eV_per_atom,final_alat_bohr,pseudopotentials
+Ti,bcc,1,-181.76027506,-2472.974524,6.1416,Ti.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Ti,hcp,2,-363.53571057,-2473.077659,5.5180,Ti.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Mo,bcc,1,-359.55855519,-4892.043362,5.9200,Mo.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Zr,bcc,1,-303.09384171,-4123.801798,6.7463,Zr.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Zr,hcp,2,-606.19741927,-4123.868029,6.0660,Zr.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Hf,bcc,1,-687.12113752,-9348.759335,6.6518,Hf.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Hf,hcp,2,-1374.26799601,-9348.934311,5.9904,Hf.pbesol-spn-kjpaw_psl.1.0.0.UPF
+ZrMo2,C15,6,-2044.48832084,-4636.113448,14.2674,Mo.pbesol-spn-kjpaw_psl.1.0.0.UPF Zr.pbesol-spn-kjpaw_psl.1.0.0.UPF
+HfMo2,C15,6,-2812.57525046,-6377.839291,14.1729,Hf.pbesol-spn-kjpaw_psl.1.0.0.UPF Mo.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Ti,omega,3,-545.30653692,-2473.091133,8.6360,Ti.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Zr,omega,3,-909.29813508,-4123.877128,9.5053,Zr.pbesol-spn-kjpaw_psl.1.0.0.UPF

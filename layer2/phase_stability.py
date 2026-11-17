@@ -56,19 +56,22 @@ TABLE7 = ["Zr15.625Nb28.125Mo56.25", "Nb15.625Mo62.5Hf21.875", "Ti12.5Zr15.625Mo
 # ──────────────────────────────────────────────
 ref = pd.read_csv(PURE_PATH)
 E = ref.set_index(["element", "structure"])["E_eV_per_atom"]
+BCC_GROUND_STATE = {"Nb", "Mo", "Ta"}                 # lattice stability zero by definition
 lattice = {}
 for el in ELEMENTS:
     s = E.loc[el] if el in E.index.get_level_values(0) else pd.Series(dtype=float)
-    if "bcc" not in s:
-        raise SystemExit(f"{PURE_PATH}: no BCC energy for {el}")
-    gs = s.idxmin()
-    lattice[el] = (s["bcc"] - s.min(), gs)            # eV/atom, ground-state structure
+    if el in BCC_GROUND_STATE:
+        lattice[el] = (0.0, "bcc")
+        continue
+    if "bcc" not in s or len(s) < 2:
+        raise SystemExit(f"{PURE_PATH}: need BCC and at least one other structure for {el}")
+    lattice[el] = (s["bcc"] - s.min(), s.idxmin())    # eV/atom, ground-state structure
 dE = np.array([lattice[el][0] for el in ELEMENTS])
 
 laves = {}
 for A in ["Zr", "Hf"]:
     key = (f"{A}Mo2", "C15")
-    if key in E.index:
+    if key in E.index and ("Mo", "bcc") in E.index:
         ga = E.loc[A].min()
         laves[A] = E[key] - (ga + 2 * E[("Mo", "bcc")]) / 3   # eV/atom, vs ground-state A and BCC Mo
 
@@ -169,9 +172,10 @@ ax.scatter(ht.loc[front, col], ht.loc[front, "sigma_y_MPa"], s=22, color=BLUE, e
            label="Pareto front", zorder=3)
 ax.scatter(ht.loc[ht.table7, col], ht.loc[ht.table7, "sigma_y_MPa"], s=60, facecolors="none", edgecolors=ORANGE,
            linewidths=1.6, label="Table 7", zorder=4)
-ax.axvline(0, color=INK_2, lw=1, ls="--")
+ax.axvline(-TOL, color=INK_2, lw=1, ls="--")
+ax.text(-TOL - 1, ax.get_ylim()[0] + 60, f"−{TOL:g} meV/atom", ha="right", va="bottom", fontsize=8.5, color=INK_2)
 ax.set_xlabel(f"Laves (ZrMo₂/HfMo₂) driving force at {T:.0f} K (meV/atom)"); ax.set_ylabel("σy (MPa)")
 ax.set_title("(b) screening candidates", loc="left", fontweight="bold")
-ax.legend(loc="upper left", fontsize=8.5)
+ax.legend(loc="lower left", fontsize=8.5)
 fig.savefig(out_path("fig_phase_stability.png")); plt.close(fig)
 print(f"\nwritten to {out_path('')}")
