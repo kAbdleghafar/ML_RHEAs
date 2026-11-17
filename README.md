@@ -17,6 +17,18 @@ Machine-learning models for refractory high-entropy alloys (RHEAs).
 | `data/volume.xlsx` | 252 DFT alloys with composition, volume per atom, Fermi energy, elastic constants and moduli, and composition descriptors (training data for `MLPSOAP.py`). |
 | `data/data_3.xlsx` | `DFT_dataset`: the same 252 DFT alloys and elastic constants as the CSV, which replaces it as the `xgbtrain.py` input. `High_throughput`: 1000 screened compositions with MLP and ensemble predictions of C11/C12/C44, B, G, E, Pugh and Cauchy ratios and Poisson's ratio, plus their means (input for `VEC.py` and `sigma_y.py`). `Exp_validation`: 21 experimental alloys labelled in-domain or extrapolation (input for `MLPSOAP.py`). |
 
+### DFT analyses (`layer2/`)
+
+Analyses of the 252 DFT calculations themselves, for C11, C12 and C44 and for the bulk modulus B and tetragonal shear modulus C′ = (C11 − C12)/2 that make up C11 and C12. Run from the repository root (e.g. `python layer2/elastic_maps.py`); outputs go to `results/layer2/`.
+
+| Script | Description |
+|------|-------------|
+| `layer2/common.py` | Shared loading, descriptor sets, regular-solution features, bcc-energy fit and plot style. |
+| `layer2/elastic_maps.py` | B, C′, C44, Zener ratio, Pugh ratio and Cauchy pressure against VEC; correlations of DFT electronic, structural and energetic quantities with B, C′ and C44, raw and controlled for VEC or composition; relaxed bond-length spread against nominal size mismatch. |
+| `layer2/composition_model.py` | Regular-solution decomposition (six pure-element terms plus fifteen pair terms) of each elastic response and of the SQS total energies, with t-statistics and random, scaffold and leave-one-scaffold-out validation. Gives bcc pair interactions, per-alloy bcc mixing enthalpies for the DFT alloys and screening candidates, and the pair properties (size, valence and electronegativity mismatch) that track each response's interaction terms. With `data/pure_elements.csv` (pure-element energies computed with the same settings) it also gives the formation enthalpy relative to the ground-state elements. |
+| `layer2/substitution_pairs.py` | All Mo → Zr substitution pairs (Ti, Nb, Ta and Hf fixed): changes in the elastic responses, electronic descriptors and bcc mixing enthalpy. |
+| `layer2/information_test.py` | How well composition predicts each electronic descriptor, and nested cross-validated RBF-SVR comparisons of composition-only and composition + 2NN descriptor sets for every response, with a permutation control (`--n-perm`, default 100). |
+
 ## Requirements
 
 `numpy`, `pandas`, `openpyxl`, `scikit-learn`, `matplotlib`, `shap`, `joblib`, plus:
