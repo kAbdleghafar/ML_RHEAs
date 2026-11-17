@@ -9,10 +9,8 @@ to C11, C12, C44, B and C', the W_ij show where each elastic response departs
 from additivity. Applied to the SQS total energies, the W_ij are bcc pair
 interactions and E - sum_i c_i E_i is the bcc mixing enthalpy of each alloy.
 
-Optional: data/pure_elements.csv (columns element, structure, E_eV_per_atom),
-computed with the same pseudopotentials, functional, cutoff and smearing as the
-alloys, adds the formation enthalpy relative to the elements in their ground-
-state structures (hcp Ti, Zr, Hf; bcc Nb, Mo, Ta).
+Stability relative to the ground-state elements and the Laves phases is in
+layer2/phase_stability.py.
 
 Outputs (results/layer2/):
     composition_model_coefficients.csv   P_i and W_ij with standard errors and t
@@ -22,8 +20,6 @@ Outputs (results/layer2/):
     bcc_stability_screening.csv          the same for the 1000 candidates
     fig_binary_terms.png                 W_ij maps for B, C', C44 and energy
 """
-
-import os
 
 import numpy as np
 import pandas as pd
@@ -35,7 +31,6 @@ from common import (load, load_screening, out_path, fit_bcc_energy, bcc_mixing_e
                     pair_mixing_enthalpy, regular_solution_features, config_entropy,
                     ELEMENTS, PAIRS, PAIR_NAMES, TARGETS, EV_TO_KJMOL, INK, INK_2, DIVERGING)
 
-PURE_PATH = "data/pure_elements.csv"
 # Takeuchi & Inoue (2005) equiatomic binary mixing enthalpies, kJ/mol (as in VEC.py)
 TAKEUCHI = {"Ti-Zr": 0, "Ti-Nb": 2, "Ti-Mo": -4, "Ti-Ta": 1, "Ti-Hf": 0, "Zr-Nb": 4, "Zr-Mo": -6,
             "Zr-Ta": 3, "Zr-Hf": 0, "Nb-Mo": -6, "Nb-Ta": 0, "Nb-Hf": 4, "Mo-Ta": -5, "Mo-Hf": -4, "Ta-Hf": 3}
@@ -115,27 +110,6 @@ df["dH_bcc_meV"] = 1000 * bcc_mixing_enthalpy(df, coefE)
 df["T_star_K"] = np.where(df.dH_bcc_meV > 0, df.dH_bcc_meV / 1000 / S, 0.0)
 stab_cols = ["alloy", "formula"] + ELEMENTS + ["dH_bcc_meV", "T_star_K", "Cprime_GPa", "C44_GPa"]
 
-# optional ground-state reference (pure elements computed with identical settings)
-if os.path.exists(PURE_PATH):
-    pure = pd.read_csv(PURE_PATH)
-    gs = pure.loc[pure.groupby("element")["E_eV_per_atom"].idxmin()].set_index("element")
-    bcc = pure[pure.structure.str.lower() == "bcc"].set_index("element")["E_eV_per_atom"]
-    C = df[ELEMENTS].to_numpy()
-    df["dHf_ground_state_meV"] = 1000 * (yE - C @ gs.loc[ELEMENTS, "E_eV_per_atom"].to_numpy())
-    stab_cols.append("dHf_ground_state_meV")
-    print("\nground-state structures:", gs["structure"].to_dict())
-    if set(ELEMENTS) <= set(bcc.index):
-        df["dH_bcc_direct_meV"] = 1000 * (yE - C @ bcc.loc[ELEMENTS].to_numpy())
-        stab_cols.append("dH_bcc_direct_meV")
-        print("fitted vs computed bcc reference energies (meV/atom):",
-              {e: round(1000 * (coefE[k] - bcc[e]), 1) for k, e in enumerate(ELEMENTS)})
-    print(f"dHf vs ground state: {df.dHf_ground_state_meV.min():.0f} to {df.dHf_ground_state_meV.max():.0f} meV/atom; "
-          f"positive (bcc alloy above its elements) in {(df.dHf_ground_state_meV > 0).sum()}/252")
-    print(f"Pearson r(dHf_gs, C') = {df.dHf_ground_state_meV.corr(df.Cprime_GPa):+.2f}, "
-          f"r(dHf_gs, C44) = {df.dHf_ground_state_meV.corr(df.C44_GPa):+.2f}")
-else:
-    print(f"\n[{PURE_PATH} not found] formation enthalpy vs ground-state elements skipped; provide pure-element "
-          "energies (Ti/Zr/Hf hcp and bcc, Nb/Mo/Ta bcc) computed with the alloy settings.")
 df[stab_cols].to_csv(out_path("bcc_stability_dft_alloys.csv"), index=False)
 print(f"\nDFT alloys: dH_mix(bcc) {df.dH_bcc_meV.min():.0f} to {df.dH_bcc_meV.max():.0f} meV/atom, "
       f"positive in {(df.dH_bcc_meV > 0).sum()}/252; max T* {df.T_star_K.max():.0f} K")
