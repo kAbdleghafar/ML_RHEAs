@@ -13,11 +13,11 @@ for each elastic response (C11, C12, C44, B, C').
 3) Permutation control: the four 2NN descriptors are permuted jointly across
    alloys and the model refitted, giving a null distribution for the 2NN gain.
 
-    python layer2/information_test.py [--n-perm 100]
+    python layer2/information_test.py [--n-perm 100] [--plot-only]
 
 Outputs (results/layer2/):
     reachability.csv, information_test_folds.csv, information_test_summary.csv,
-    permutation_null.csv, fig_information_test.png
+    permutation_null.csv, fig_information_test.png (per-fold gains)
 """
 
 import argparse
@@ -42,6 +42,7 @@ from common import (load, out_path, regular_solution_features, ELEMENTS, COMP7, 
 warnings.filterwarnings("ignore")
 ap = argparse.ArgumentParser()
 ap.add_argument("--n-perm", type=int, default=100)
+ap.add_argument("--plot-only", action="store_true", help="redraw the figure from saved results")
 args = ap.parse_args()
 
 SEED = 42
@@ -80,6 +81,33 @@ def permuted_mse(X, y, cols, splits, seed):
     Xp = X.copy()
     Xp[:, cols] = X[np.random.default_rng(seed).permutation(len(y))][:, cols]
     return fold_mse(Xp, y, splits, n_jobs=1).mean()
+
+def plot_folds(folds):
+    """Per-fold reduction of squared error from adding the 2NN descriptors, per response."""
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
+    fig.subplots_adjust(wspace=0.08)
+    rng = np.random.default_rng(0)
+    for ax, (base, full), color, tag in zip(axes, COMPARISONS, [BLUE, ORANGE], "ab"):
+        for x, t in enumerate(TARGETS):
+            a = folds[(folds.target == t) & (folds.features == base)].sort_values("fold").mse.to_numpy()
+            b = folds[(folds.target == t) & (folds.features == full)].sort_values("fold").mse.to_numpy()
+            red = 100 * (1 - b / a)
+            ax.scatter(x + rng.uniform(-0.12, 0.12, len(red)), red, s=18, color=color, alpha=0.55,
+                       edgecolors="white", linewidths=0.4, zorder=3)
+            ax.hlines(red.mean(), x - 0.25, x + 0.25, color=INK, lw=2, zorder=4)
+            ax.text(x + 0.28, red.mean(), f"{red.mean():+.0f}%", va="center", fontsize=8.5, color=INK)
+        ax.axhline(0, color=INK_2, lw=1)
+        ax.set_xticks(range(len(TARGETS))); ax.set_xticklabels(list(TARGETS))
+        ax.set_title(f"({tag}) {base} → {full}", loc="left", fontweight="bold", fontsize=10)
+    axes[0].set_ylabel("reduction of squared error per outer fold (%)")
+    fig.savefig(out_path("fig_information_test.png")); plt.close(fig)
+    print(f"\nwritten to {out_path('')}")
+
+
+if args.plot_only:
+    plot_folds(pd.read_csv(out_path("information_test_folds.csv")))
+    raise SystemExit
+
 
 
 # ──────────────────────────────────────────────
@@ -157,21 +185,4 @@ perm.to_csv(out_path("permutation_null.csv"), index=False)
 print(f"\n=== Permutation control ({args.n_perm} joint permutations of the 2NN descriptors) ===")
 print(perm.round(4).to_string(index=False))
 
-# ── figure ────────────────────────────────────────────────────────
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
-fig.subplots_adjust(wspace=0.08)
-for ax, (base, full), tag in zip(axes, COMPARISONS, "ab"):
-    sub = perm[perm.comparison == f"{base} -> {full}"].set_index("target").loc[list(TARGETS)]
-    x = np.arange(len(sub))
-    ax.vlines(x, 100 * sub.gain_null_median, 100 * sub.gain_null_95, color=INK_2, lw=6, alpha=0.25,
-              label="permutation null (median to 95th pct.)")
-    ax.scatter(x, 100 * sub.gain_true, s=60, color=BLUE if tag == "a" else ORANGE, zorder=3, label="real 2NN descriptors")
-    for xi, (g, p) in enumerate(zip(sub.gain_true, sub.p_value)):
-        ax.text(xi + 0.12, 100 * g, f"p={p:.2f}", va="center", fontsize=8.5, color=INK)
-    ax.axhline(0, color=INK_2, lw=1)
-    ax.set_xticks(x); ax.set_xticklabels(sub.index)
-    ax.set_title(f"({tag}) {base} → {full}", loc="left", fontweight="bold", fontsize=10)
-    ax.legend(loc="lower left", fontsize=8.5)
-axes[0].set_ylabel("reduction of squared error from 2NN (%)")
-fig.savefig(out_path("fig_information_test.png")); plt.close(fig)
-print(f"\nwritten to {out_path('')}")
+plot_folds(pd.DataFrame(fold_rows))
