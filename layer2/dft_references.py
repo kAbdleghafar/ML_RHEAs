@@ -8,15 +8,13 @@ appended to data/pure_elements.csv, which layer2/composition_model.py reads.
 
     python layer2/dft_references.py --pw /path/to/pw.x --pseudo-dir /path/to/upf [--np 4]
 
-Pseudopotentials (pseudo-dir): Ti, Zr, Mo: *.pbesol-spn-kjpaw_psl.1.0.0.UPF and
-Ta: Ta.pbesol-spfn-kjpaw_psl.1.0.0.UPF as distributed (the Mo file reproduces the
-alloy dataset's extrapolated BCC Mo energy to 4 mRy); Hf: regenerated with ld1.x
-from the PSlibrary 1.0.0 PBE generation input with dft='PBESOL' (the same
-procedure reproduces the distributed Mo file to 3 microRy); Nb: PSlibrary 0.3.0
-PAW from SSSP 1.3.0 PBEsol (the 1.0.0 input gives a PBEsol file that does not
-converge in the solid). The Nb and Hf files differ from those of the alloy
-dataset, so only energy differences between structures of the same element
-(lattice stabilities) and compounds referenced to the same files are used.
+Pseudopotentials (pseudo-dir): the PSlibrary 1.0.0 PAW files of the alloy
+dataset, i.e. Ti, Zr, Mo: *.pbesol-spn-kjpaw_psl.1.0.0.UPF, Ta:
+Ta.pbesol-spfn-kjpaw_psl.1.0.0.UPF, and the PBE-generated Nb and Hf files
+Nb.pbe-spn-kjpaw_psl.1.0.0.UPF and Hf.pbe-spn-kjpaw_psl.1.0.0.UPF. As in the
+alloy calculations, the functional is set to PBEsol for all elements with
+input_dft='pbesol' (required when files of different functionals are combined).
+--only restricts the run to selected entries, e.g. --only Hf:bcc,Hf:hcp.
 """
 
 import argparse
@@ -28,8 +26,8 @@ import subprocess
 RY_TO_EV = 13.605693123
 OUT_CSV = "data/pure_elements.csv"
 PSEUDO = {"Ti": "Ti.pbesol-spn-kjpaw_psl.1.0.0.UPF", "Zr": "Zr.pbesol-spn-kjpaw_psl.1.0.0.UPF",
-          "Nb": "Nb.pbesol-spn-kjpaw_psl.0.3.0.UPF", "Mo": "Mo.pbesol-spn-kjpaw_psl.1.0.0.UPF",
-          "Ta": "Ta.pbesol-spfn-kjpaw_psl.1.0.0.UPF", "Hf": "Hf.pbesol-spn-kjpaw_psl.1.0.0.UPF"}
+          "Nb": "Nb.pbe-spn-kjpaw_psl.1.0.0.UPF", "Mo": "Mo.pbesol-spn-kjpaw_psl.1.0.0.UPF",
+          "Ta": "Ta.pbesol-spfn-kjpaw_psl.1.0.0.UPF", "Hf": "Hf.pbe-spn-kjpaw_psl.1.0.0.UPF"}
 MASS = {"Ti": 47.867, "Zr": 91.224, "Nb": 92.906, "Mo": 95.95, "Ta": 180.948, "Hf": 178.49}
 BOHR = 0.529177210903  # Angstrom
 
@@ -59,7 +57,7 @@ def frac(s):
     return " ".join(f"{eval(x):.10f}" for x in s.split())
 
 
-def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir):
+def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir, input_dft="pbesol"):
     species = sorted({el for el, _ in atoms})
     celldm = f"celldm(1)={a:.6f}" + (f", celldm(3)={ca:.6f}" if ca else "")
     pos = "\n".join(f"{el} {frac(p) if units == 'crystal' else p}" for el, p in atoms)
@@ -69,7 +67,7 @@ def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir):
 /
 &system
   ibrav={ibrav}, {celldm}, nat={len(atoms)}, ntyp={len(species)}, ecutwfc=60, ecutrho=480,
-  occupations='smearing', smearing='mv', degauss=0.01
+  occupations='smearing', smearing='mv', degauss=0.01, input_dft='{input_dft}'
 /
 &electrons
   conv_thr=1e-10, mixing_beta=0.3
@@ -94,6 +92,8 @@ def main():
     ap.add_argument("--pseudo-dir", required=True)
     ap.add_argument("--np", type=int, default=4)
     ap.add_argument("--workdir", default="results/dft_references")
+    ap.add_argument("--only", default="", help="comma-separated label:structure entries to run")
+    ap.add_argument("--input-dft", default="pbesol")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     done = set()
@@ -103,12 +103,15 @@ def main():
     for label, struct, ibrav, a, ca, atoms, units, kpts in STRUCTURES:
         if (label, struct) in done:
             continue
+        if args.only and f"{label}:{struct}" not in args.only.split(","):
+            continue
         stem = os.path.join(args.workdir, f"{label}_{struct}")
         with open(stem + ".in", "w") as f:
-            f.write(write_input(label, struct, ibrav, a, ca, atoms, units, kpts, os.path.abspath(args.pseudo_dir)))
-        cmd = ["mpirun", "--allow-run-as-root", "-np", str(args.np), args.pw, "-nk", str(args.np), "-in", f"{label}_{struct}.in"]
+            f.write(write_input(label, struct, ibrav, a, ca, atoms, units, kpts, os.path.abspath(args.pseudo_dir), args.input_dft))
+        cmd = ["mpirun", "--allow-run-as-root", "-x", "OMP_NUM_THREADS", "-x", "OPENBLAS_NUM_THREADS", "-np", str(args.np), args.pw, "-nk", str(args.np), "-in", f"{label}_{struct}.in"]
         with open(stem + ".out", "w") as out:
-            subprocess.run(cmd, cwd=args.workdir, stdout=out, stderr=subprocess.STDOUT, check=True)
+            env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}   # one thread per MPI rank
+            subprocess.run(cmd, cwd=args.workdir, stdout=out, stderr=subprocess.STDOUT, check=True, env=env)
         text = open(stem + ".out").read()
         energies = re.findall(r"^!\s+total energy\s+=\s+(-?\d+\.\d+) Ry", text, re.M)
         alat = re.findall(r"lattice parameter \(alat\)\s+=\s+([\d.]+)", text)
