@@ -2,7 +2,8 @@
 Reference DFT energies for the stability analysis: the pure elements in BCC and
 in their low-energy competing structures (HCP Ti, Zr, Hf; omega Ti and Zr) and
 the C15 Laves phases ZrMo2 and HfMo2. Settings match the alloy dataset:
-PBEsol, PSlibrary 1.0.0 PAW pseudopotentials, 60 Ry wavefunction cutoff.
+PBEsol, PSlibrary 1.0.0 PAW pseudopotentials, 55/550 Ry cutoffs and Gaussian
+smearing of 0.009 Ry (the defaults; see the options).
 Each structure is relaxed (vc-relax, symmetry kept) and its final energy is
 appended to data/pure_elements.csv, which layer2/composition_model.py reads.
 
@@ -57,7 +58,8 @@ def frac(s):
     return " ".join(f"{eval(x):.10f}" for x in s.split())
 
 
-def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir, input_dft="pbesol"):
+def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir, input_dft="pbesol",
+                ecutwfc=55, ecutrho=550, smearing="gaussian", degauss=0.009):
     species = sorted({el for el, _ in atoms})
     celldm = f"celldm(1)={a:.6f}" + (f", celldm(3)={ca:.6f}" if ca else "")
     pos = "\n".join(f"{el} {frac(p) if units == 'crystal' else p}" for el, p in atoms)
@@ -66,8 +68,8 @@ def write_input(label, struct, ibrav, a, ca, atoms, units, kpts, pseudo_dir, inp
   etot_conv_thr=1e-6, forc_conv_thr=1e-4
 /
 &system
-  ibrav={ibrav}, {celldm}, nat={len(atoms)}, ntyp={len(species)}, ecutwfc=60, ecutrho=480,
-  occupations='smearing', smearing='mv', degauss=0.01, input_dft='{input_dft}'
+  ibrav={ibrav}, {celldm}, nat={len(atoms)}, ntyp={len(species)}, ecutwfc={ecutwfc}, ecutrho={ecutrho},
+  occupations='smearing', smearing='{smearing}', degauss={degauss}, input_dft='{input_dft}'
 /
 &electrons
   conv_thr=1e-10, mixing_beta=0.3
@@ -94,11 +96,17 @@ def main():
     ap.add_argument("--workdir", default="results/dft_references")
     ap.add_argument("--only", default="", help="comma-separated label:structure entries to run")
     ap.add_argument("--input-dft", default="pbesol")
+    # numerical settings of the alloy dataset (thermo_pw/pw.x inputs of the SQS calculations)
+    ap.add_argument("--ecutwfc", type=float, default=55)
+    ap.add_argument("--ecutrho", type=float, default=550)
+    ap.add_argument("--smearing", default="gaussian")
+    ap.add_argument("--degauss", type=float, default=0.009)
+    ap.add_argument("--out-csv", default=OUT_CSV)
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     done = set()
-    if os.path.exists(OUT_CSV):
-        with open(OUT_CSV) as f:
+    if os.path.exists(args.out_csv):
+        with open(args.out_csv) as f:
             done = {(r["element"], r["structure"]) for r in csv.DictReader(f)}
     for label, struct, ibrav, a, ca, atoms, units, kpts in STRUCTURES:
         if (label, struct) in done:
@@ -107,7 +115,8 @@ def main():
             continue
         stem = os.path.join(args.workdir, f"{label}_{struct}")
         with open(stem + ".in", "w") as f:
-            f.write(write_input(label, struct, ibrav, a, ca, atoms, units, kpts, os.path.abspath(args.pseudo_dir), args.input_dft))
+            f.write(write_input(label, struct, ibrav, a, ca, atoms, units, kpts, os.path.abspath(args.pseudo_dir), args.input_dft,
+                                args.ecutwfc, args.ecutrho, args.smearing, args.degauss))
         cmd = ["mpirun", "--allow-run-as-root", "-x", "OMP_NUM_THREADS", "-x", "OPENBLAS_NUM_THREADS", "-np", str(args.np), args.pw, "-nk", str(args.np), "-in", f"{label}_{struct}.in"]
         with open(stem + ".out", "w") as out:
             env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}   # one thread per MPI rank
@@ -117,8 +126,8 @@ def main():
         alat = re.findall(r"lattice parameter \(alat\)\s+=\s+([\d.]+)", text)
         if "End final coordinates" not in text or not energies:
             raise RuntimeError(f"{label} {struct}: vc-relax did not finish, see {stem}.out")
-        new_file = not os.path.exists(OUT_CSV)
-        with open(OUT_CSV, "a", newline="") as f:
+        new_file = not os.path.exists(args.out_csv)
+        with open(args.out_csv, "a", newline="") as f:
             w = csv.writer(f)
             if new_file:
                 w.writerow(["element", "structure", "natoms", "E_Ry_cell", "E_eV_per_atom", "final_alat_bohr", "pseudopotentials"])

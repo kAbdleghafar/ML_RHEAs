@@ -39,12 +39,13 @@ from common import (load, load_screening, out_path, fit_bcc_energy, bcc_mixing_e
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--t-anneal", type=float, default=1473.0, help="annealing temperature for the Laves check (K)")
+ap.add_argument("--pure", default="data/pure_elements.csv", help="reference energies (dft_references.py)")
 ap.add_argument("--tol", type=float, default=5.0, help="driving force (meV/atom) below -tol counts as a Laves risk;"
                 " default matches the ~5 meV/atom error of the energy fit")
 args = ap.parse_args()
 T, TOL = args.t_anneal, args.tol
 
-PURE_PATH = "data/pure_elements.csv"
+PURE_PATH = args.pure
 PARETO_PATH = "data/pareto_updated.xlsx"
 TABLE7 = ["Zr15.625Nb28.125Mo56.25", "Nb15.625Mo62.5Hf21.875", "Ti12.5Zr15.625Mo59.375Ta12.5",
           "Nb9.375Mo56.25Ta12.5Hf21.875", "Zr21.875Mo46.875Ta31.25", "Zr25Mo46.875Ta28.125",
