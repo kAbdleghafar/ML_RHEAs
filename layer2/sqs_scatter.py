@@ -10,6 +10,8 @@ standard deviations of those components (non-cubicity within one cell).
 
 Name the outputs <alloy>_<tag>.out, e.g. Alloy_150_1.out, Alloy_150_2.out;
 the dataset value of each alloy is added as the original realization.
+P0_kbar is the pressure of the unstrained cell (mean over the +/- strain pairs);
+it should be within a few kbar of zero if the cell was relaxed at the same settings.
 
     python layer2/sqs_scatter.py path/to/*.out
 
@@ -39,6 +41,19 @@ def read_tensor(path):
     return np.array(rows, float) / 10.0
 
 
+def unstrained_pressure(path):
+    """Pressure of the unstrained cell (kbar), as a check that the cell was relaxed at these settings.
+
+    thermo_pw starts with a strained cell, so the first 'P=' is not the residual pressure.
+    The strains come in +/- pairs, so the mean of the final pressure of every strained
+    calculation equals the unstrained pressure to second order in the strain.
+    NaN if the output does not contain the full set of 24 strained calculations.
+    """
+    text = open(path, errors="replace").read()
+    finals = [p[-1] for p in (re.findall(r"P=\s*(-?\d+\.\d+)", c) for c in re.split(r"Doing work\s+\d+\s*/\s*\d+", text)[1:]) if p]
+    return float(np.mean(np.array(finals, float))) if len(finals) == 24 else np.nan
+
+
 def cubic(C):
     diag = np.diag(C)[:3]
     off = np.array([C[0, 1], C[1, 0], C[0, 2], C[2, 0], C[1, 2], C[2, 1]])
@@ -58,7 +73,8 @@ def main():
         m = re.match(r"(Alloy_\d+)_(.+)\.out$", os.path.basename(path))
         if not m:
             raise SystemExit(f"{path}: name must be <Alloy_N>_<tag>.out")
-        rows.append({"alloy": m.group(1), "realization": m.group(2), **cubic(read_tensor(path))})
+        rows.append({"alloy": m.group(1), "realization": m.group(2), **cubic(read_tensor(path)),
+                     "P0_kbar": unstrained_pressure(path)})
     for alloy in sorted({r["alloy"] for r in rows}):
         r = ds.loc[alloy]
         rows.append({"alloy": alloy, "realization": "dataset", "C11": r.C11_GPa, "C12": r.C12_GPa, "C44": r.C44_GPa,
@@ -68,6 +84,10 @@ def main():
     df.to_csv(out_path("sqs_scatter.csv"), index=False)
     pd.set_option("display.width", 160)
     print(df.round(2).to_string(index=False))
+    off = df[df.P0_kbar.abs() > 3]
+    if len(off):
+        print(f"\nWARNING: unstrained pressure above 3 kbar (cell not relaxed at the elastic settings): "
+              f"{', '.join(off.alloy + '_' + off.realization)}")
     print("\n=== Scatter across realizations (sample std, GPa; n = realizations) ===")
     cols = ["C11", "C12", "C44", "B", "Cprime"]
     summ = df.groupby("alloy").agg(n=("C44", "size"), **{f"{c}_std": (c, "std") for c in cols},
