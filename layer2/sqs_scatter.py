@@ -47,11 +47,24 @@ def unstrained_pressure(path):
     thermo_pw starts with a strained cell, so the first 'P=' is not the residual pressure.
     The strains come in +/- pairs, so the mean of the final pressure of every strained
     calculation equals the unstrained pressure to second order in the strain.
-    NaN if the output does not contain the full set of 24 strained calculations.
+    Restarted runs (several thermo_pw runs appended to one file) are handled: for each
+    strain the pressure is taken from the run in which its relaxation converged.
+    NaN if not every strained calculation has a final pressure.
     """
     text = open(path, errors="replace").read()
-    finals = [p[-1] for p in (re.findall(r"P=\s*(-?\d+\.\d+)", c) for c in re.split(r"Doing work\s+\d+\s*/\s*\d+", text)[1:]) if p]
-    return float(np.mean(np.array(finals, float))) if len(finals) == 24 else np.nan
+    parts = re.split(r"Doing work\s+(\d+)\s*/\s*(\d+)", text)
+    final, converged, total = {}, set(), None
+    for k in range(1, len(parts) - 2, 3):
+        work, total, chunk = int(parts[k]), int(parts[k + 1]), parts[k + 2]
+        p = re.findall(r"P=\s*(-?\d+\.\d+)", chunk)
+        if not p:
+            continue  # e.g. 'Data found on file' after a restart
+        if "bfgs converged" in chunk:
+            final[work] = float(p[-1])
+            converged.add(work)
+        elif work not in converged:
+            final[work] = float(p[-1])
+    return float(np.mean(list(final.values()))) if total and len(final) == total else np.nan
 
 
 def cubic(C):
