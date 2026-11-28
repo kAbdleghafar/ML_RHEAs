@@ -90,15 +90,18 @@ def plot(out):
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap
     blues = LinearSegmentedColormap.from_list("b", ["#cce3fd", "#6aabf1", "#257de0", "#1757ac", "#0e3d7e"])
-    n = 3 if "dHf_GS_meV" in out else 2
+    n = 3 if "laves_dG_1473K_meV" in out else 2
     fig, axes = plt.subplots(1, n, figsize=(4.6 * n, 3.9))
     panels = [("deltaV", "Normalized volume misfit δV"), ("G_VRH_GPa", "Shear modulus G (GPa, DFT VRH)")]
     if n == 3:
-        panels.append(("dHf_GS_meV", "ΔH$_f$ vs ground-state elements (meV/atom)"))
+        panels.append(("laves_dG_1473K_meV", "Laves driving force at 1473 K (meV/atom)"))
     for k, (ax, (col, lab)) in enumerate(zip(axes, panels)):
         sc = ax.scatter(out[col], out.sigma_y_MPa, c=out["Mo_at%"], cmap=blues, s=18, edgecolor="white", lw=0.4)
         ax.set_xlabel(lab)
         ax.set_title(f"({'abc'[k]})", loc="left")
+        if col == "laves_dG_1473K_meV":
+            ax.axvline(-5, color="#9c9c9c", lw=1, ls=":")
+            ax.text(-7, ax.get_ylim()[1] * 0.97, "Laves risk", ha="right", va="top", fontsize=9, color="#555555")
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     axes[0].set_ylabel("σ$_y$ at 300 K (MPa)")
