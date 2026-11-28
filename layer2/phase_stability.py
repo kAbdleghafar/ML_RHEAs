@@ -123,7 +123,11 @@ def laves_driving_force(C, temperature, n_grid=41):
 
 df["dHmix_bcc_meV"] = 1000 * bcc_mixing_enthalpy(df, coef)
 df["dHf_GS_meV"] = df["dHmix_bcc_meV"] + 1000 * df[ELEMENTS].to_numpy() @ dE
-df[["alloy", "formula"] + ELEMENTS + ["dHmix_bcc_meV", "dHf_GS_meV", "Cprime_GPa", "C44_GPa"]].to_csv(
+Cd = df[ELEMENTS].to_numpy()
+df["laves_dG_0K_meV"] = 1000 * laves_driving_force(Cd, 0.0)
+df[f"laves_dG_{T:.0f}K_meV"] = 1000 * laves_driving_force(Cd, T)
+df[["alloy", "formula"] + ELEMENTS + ["dHmix_bcc_meV", "dHf_GS_meV", "laves_dG_0K_meV", f"laves_dG_{T:.0f}K_meV",
+                                      "Cprime_GPa", "C44_GPa"]].to_csv(
     out_path("stability_dft_alloys.csv"), index=False)
 print("\n=== DFT alloys ===")
 print(f"dHf vs ground state: {df.dHf_GS_meV.min():.0f} to {df.dHf_GS_meV.max():.0f} meV/atom; "
