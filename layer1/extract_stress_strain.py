@@ -9,7 +9,7 @@ which its relaxation converged is used.
 
     python layer1/extract_stress_strain.py OUT_DIR -o stress_strain.csv
 
-OUT_DIR holds one output per alloy, named <Alloy_N>....out (or .out.xz). One row per alloy and
+OUT_DIR holds one output per alloy, named Alloy_N....out or elast_N.out (or .out.xz). One row per alloy and
 strain: alloy, work, eps_xx ... eps_xy (Voigt, engineering shear 2*eps_ij), sig_xx ... sig_xy (kbar,
 as printed by Quantum ESPRESSO), converged.
 """
@@ -68,15 +68,16 @@ def main():
     out = []
     files = sorted(glob.glob(os.path.join(a.out_dir, "*.out")) + glob.glob(os.path.join(a.out_dir, "*.out.xz")))
     for path in files:
-        m = re.match(r"(Alloy_\d+)", os.path.basename(path))
+        m = re.match(r"(?:Alloy|elast)_0*(\d+)", os.path.basename(path))
         if not m:
             print("skipped (name):", path)
             continue
+        name = f"Alloy_{int(m.group(1))}"
         rows = parse(read(path))
         if not rows:
             continue                                   # not an elastic-constant output (e.g. a relaxation)
-        print(f"{m.group(1)}: {len(rows)} strained calculations, {sum(r[-1] for r in rows)} converged")
-        out += [[m.group(1)] + r for r in rows]
+        print(f"{name}: {len(rows)} strained calculations, {sum(r[-1] for r in rows)} converged")
+        out += [[name] + r for r in rows]
     pd.DataFrame(out, columns=["alloy"] + cols).to_csv(a.output, index=False)
     print("written", a.output, len(out), "rows")
 
