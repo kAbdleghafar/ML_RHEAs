@@ -51,6 +51,10 @@ Run from the repository root; outputs go to `results/layer1/`.
 
 A second, independent SQS cell of five alloys computed with the dataset settings: Quantum ESPRESSO and thermo_pw inputs, compressed relaxation and elastic-constant outputs, the per-realization cubic constants (`sqs_realizations.csv`) and the pooled scatter (`pooled_scatter.csv`). See `data/sqs_scatter/README.md`; `layer2/sqs_scatter.py` reproduces the table.
 
+### Strain–stress data (`data/stress_strain/`)
+
+The applied strain and relaxed stress of all 24 strained calculations of each of the 252 thermo_pw elastic-constant runs (5,863 rows; some restarted runs lack a few strains). See `data/stress_strain/README.md`.
+
 ## Requirements
 
 `numpy`, `pandas`, `openpyxl`, `scikit-learn`, `matplotlib`, `shap`, `joblib`, plus:
