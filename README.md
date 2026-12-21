@@ -27,17 +27,37 @@ Analyses of the 252 DFT calculations themselves, for C11, C12 and C44 and for th
 | `layer2/elastic_maps.py` | B, C′, C44, Zener ratio, Pugh ratio and Cauchy pressure against VEC; correlations of DFT electronic, structural and energetic quantities with B, C′ and C44, raw and controlled for VEC or composition; relaxed bond-length spread against nominal size mismatch. |
 | `layer2/composition_model.py` | Regular-solution decomposition (six pure-element terms plus fifteen pair terms) of each elastic response and of the SQS total energies, with t-statistics and random, scaffold and leave-one-scaffold-out validation. Gives bcc pair interactions, per-alloy bcc mixing enthalpies for the DFT alloys and screening candidates, and the pair properties (size, valence and electronegativity mismatch) that track each response's interaction terms. With `data/pure_elements.csv` (pure-element energies computed with the same settings) it also gives the formation enthalpy relative to the ground-state elements. |
 | `layer2/substitution_pairs.py` | All Mo → Zr substitution pairs (Ti, Nb, Ta and Hf fixed): changes in the elastic responses, electronic descriptors and bcc mixing enthalpy. |
-| `layer2/dft_references.py` | Quantum ESPRESSO relaxations of the reference structures for the stability analysis: Ti, Zr and Hf in BCC, HCP and (Ti, Zr) ω, Nb, Mo and Ta in BCC, and the C15 Laves phases ZrMo₂ and HfMo₂ (PBEsol, PAW, 60 Ry), written to `data/pure_elements.csv`. Needs `pw.x` and the pseudopotential files listed in its docstring. |
+| `layer2/dft_references.py` | Quantum ESPRESSO relaxations of the reference structures for the stability analysis: Ti, Zr and Hf in BCC, HCP and (Ti, Zr) ω, Nb, Mo and Ta in BCC, and the C15 Laves phases ZrMo₂ and HfMo₂ (PBEsol, PAW, 55/550 Ry, Gaussian smearing 0.009 Ry, the settings of the alloy calculations), written to `data/pure_elements.csv`. Needs `pw.x` and the pseudopotential files listed in its docstring. |
 | `layer2/phase_stability.py` | Formation enthalpy of the BCC solution relative to the ground-state elements (fitted BCC mixing enthalpy plus elemental lattice stabilities) for the DFT alloys and the screening candidates, and the driving force for Laves (ZrMo₂, HfMo₂) formation at 0 K and an annealing temperature, as a phase-stability filter for the screening. Reads `data/pure_elements.csv`. |
 | `layer2/sqs_scatter.py` | Configurational scatter of the elastic constants across independent SQS realizations: reads thermo_pw outputs (`<alloy>_<tag>.out`), reduces each full tensor to cubic C11, C12, C44 exactly as in the dataset (means of the equivalent components; `*_std` = their spread within the cell), adds the dataset value as the original realization and reports the scatter per alloy. |
+| `layer2/dft_strength.py` | Maresca–Curtin edge-dislocation strength of the 252 DFT alloys from their DFT shear modulus, Poisson ratio and Vegard misfit volumes (no surrogate), and its relation to the volume misfit, the shear modulus and the Laves driving force. Run `layer2/phase_stability.py` first. |
 | `layer2/information_test.py` | How well composition predicts each electronic descriptor, and nested cross-validated RBF-SVR comparisons of composition-only and composition + 2NN descriptor sets for every response, with a permutation control (`--n-perm`, default 100). |
+
+### Machine-learning analyses for the revision (`layer1/`)
+
+Run from the repository root; outputs go to `results/layer1/`.
+
+| Script | Description |
+|------|-------------|
+| `layer1/mlp_variants.py` | The four network variants with identical architecture and training: (A) one network per constant, (B) one network with three outputs, (C) one network per latent component ln C12, ln(C11 − C12), ln C44, (D) one network with three latent outputs (the constrained model); plus metrics and Born-violation counts. |
+| `layer1/ablation.py` | Factorial comparison of A–D over ten random 80:20 splits and five-fold cross-validation repeated three times, and the Born-violation counts of every prediction, including the 1000 screening candidates. |
+| `layer1/ensemble.py` | Constrained gradient-boosted ensemble (XGBoost, LightGBM, CatBoost) with hyperparameters tuned once with Optuna and then held fixed. |
+| `layer1/learning_curve.py` | Test error on a fixed 51-alloy test set against the number of training alloys (nested random subsets) for networks A and D and the ensemble. |
+| `layer1/vec_dependence.py` | Partial-dependence, ICE and accumulated-local-effects curves of C44 against VEC for networks A and D and the ensemble, next to the DFT data. |
+| `layer1/extract_stress_strain.py` | Extracts the (applied strain, relaxed stress) pairs of every strained calculation from thermo_pw elastic-constant outputs (`Alloy_N….out` or `elast_N.out`, plain or `.xz`), handling restarted runs. |
+| `layer1/stress_model.py` | Network that learns the stress as a function of composition and strain, σ = σ0 − C(x)·ε, with C symmetric and positive definite (full Cholesky form) or cubic; compared with network D over ten random splits. Takes the CSV written by `extract_stress_strain.py`. |
+
+### SQS configurational scatter (`data/sqs_scatter/`)
+
+A second, independent SQS cell of five alloys computed with the dataset settings: Quantum ESPRESSO and thermo_pw inputs, compressed relaxation and elastic-constant outputs, the per-realization cubic constants (`sqs_realizations.csv`) and the pooled scatter (`pooled_scatter.csv`). See `data/sqs_scatter/README.md`; `layer2/sqs_scatter.py` reproduces the table.
 
 ## Requirements
 
 `numpy`, `pandas`, `openpyxl`, `scikit-learn`, `matplotlib`, `shap`, `joblib`, plus:
 
 - `xgbtrain.py`: `xgboost`, `lightgbm`, `catboost`, `optuna`
-- `MLPSOAP.py`: `torch`
+- `MLPSOAP.py` and `layer1/`: `torch`
+- `layer1/ensemble.py` and `layer1/learning_curve.py`: `xgboost`, `lightgbm`, `catboost`, `optuna`
 
 ## License
 
