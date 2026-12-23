@@ -15,6 +15,7 @@ authors:
   - family-names: Askar
     given-names: Khalid A.
     affiliation: "Khalifa University, United Arab Emirates; Natural History Museum Abu Dhabi, United Arab Emirates"
+doi: "10.5281/zenodo.25570723"
 repository-code: "https://github.com/kAbdleghafar/ML_RHEAs"
 license: CC-BY-4.0
 keywords:
