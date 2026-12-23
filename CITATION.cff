@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use these data or code, please cite the article and this archive."
+title: "ML_RHEAs: DFT elastic constants, strain–stress data and analysis code for 252 BCC Ti–Zr–Nb–Mo–Ta–Hf refractory high-entropy alloys"
+type: dataset
+authors:
+  - family-names: Abdelghafar
+    given-names: Khaled A.
+    affiliation: "Central Metallurgical Research and Development Institute (CMRDI), Egypt; Khalifa University, United Arab Emirates"
+  - family-names: Aly
+    given-names: Hayam A.
+    affiliation: "Central Metallurgical Research and Development Institute (CMRDI), Egypt"
+  - family-names: Hakeem
+    given-names: Abbas S.
+    affiliation: "King Fahd University of Petroleum and Minerals, Saudi Arabia"
+  - family-names: Askar
+    given-names: Khalid A.
+    affiliation: "Khalifa University, United Arab Emirates; Natural History Museum Abu Dhabi, United Arab Emirates"
+repository-code: "https://github.com/kAbdleghafar/ML_RHEAs"
+license: CC-BY-4.0
+keywords:
+  - refractory high-entropy alloys
+  - elastic constants
+  - density-functional theory
+  - machine learning
+preferred-citation:
+  type: article
+  title: "DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys"
+  journal: "Materialia"
+  authors:
+    - family-names: Abdelghafar
+      given-names: Khaled A.
+    - family-names: Aly
+      given-names: Hayam A.
+    - family-names: Hakeem
+      given-names: Abbas S.
+    - family-names: Askar
+      given-names: Khalid A.
