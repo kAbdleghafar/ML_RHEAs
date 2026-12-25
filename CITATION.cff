@@ -27,6 +27,10 @@ preferred-citation:
   type: article
   title: "DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys"
   journal: "Materialia"
+  year: 2026
+  doi: "10.1016/j.mtla.2026.102987"
+  url: "https://doi.org/10.1016/j.mtla.2026.102987"
+  start: "102987"
   authors:
     - family-names: Abdelghafar
       given-names: Khaled A.

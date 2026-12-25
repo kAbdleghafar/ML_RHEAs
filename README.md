@@ -4,6 +4,8 @@
 
 Machine-learning models for refractory high-entropy alloys (RHEAs).
 
+Data and code for the article ["DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys"](https://doi.org/10.1016/j.mtla.2026.102987), *Materialia* (2026) 102987.
+
 ## Contents
 
 | Path | Description |
@@ -69,7 +71,7 @@ The applied strain and relaxed stress of all 24 strained calculations of each of
 
 Please cite the article and the archived data and code:
 
-- K. A. Abdelghafar, H. A. Aly, A. S. Hakeem and K. A. Askar, "DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys", *Materialia*.
+- K. A. Abdelghafar, H. A. Aly, A. S. Hakeem and K. A. Askar, "DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys", *Materialia* (2026) 102987, https://doi.org/10.1016/j.mtla.2026.102987.
 - K. A. Abdelghafar, H. A. Aly, A. S. Hakeem and K. A. Askar, *ML_RHEAs: DFT elastic constants, strain–stress data and analysis code for 252 BCC Ti–Zr–Nb–Mo–Ta–Hf refractory high-entropy alloys*, Zenodo, https://doi.org/10.5281/zenodo.25570723 (all versions; v1.0.0: https://doi.org/10.5281/zenodo.25570724).
 
 ## License

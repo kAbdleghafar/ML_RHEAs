@@ -1,14 +1,26 @@
 {
   "title": "ML_RHEAs: DFT elastic constants, strain–stress data and analysis code for 252 BCC Ti–Zr–Nb–Mo–Ta–Hf refractory high-entropy alloys",
-  "description": "<p>Data and code for the article \"DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys\" (Materialia).</p><p>Contents: DFT (Quantum ESPRESSO + thermo_pw, PBEsol, SQS) elastic constants and electronic descriptors of 252 BCC Ti–Zr–Nb–Mo–Ta–Hf alloys; the applied strain and relaxed stress of all strained calculations (data/stress_strain); a second, independent SQS realization of five alloys for the configurational scatter (data/sqs_scatter); reference energies for the phase-stability analysis; and the analysis and machine-learning scripts (layer1/, layer2/ and the top-level scripts).</p><p>Code is released under the MIT License and data under CC BY 4.0 (see LICENSE and data/LICENSE).</p>",
+  "description": "<p>Data and code for the article \"DFT insights and physics-constrained machine learning for the elastic constants of BCC refractory high-entropy alloys\" (Materialia (2026) 102987, <a href=\"https://doi.org/10.1016/j.mtla.2026.102987\">https://doi.org/10.1016/j.mtla.2026.102987</a>).</p><p>Contents: DFT (Quantum ESPRESSO + thermo_pw, PBEsol, SQS) elastic constants and electronic descriptors of 252 BCC Ti–Zr–Nb–Mo–Ta–Hf alloys; the applied strain and relaxed stress of all strained calculations (data/stress_strain); a second, independent SQS realization of five alloys for the configurational scatter (data/sqs_scatter); reference energies for the phase-stability analysis; and the analysis and machine-learning scripts (layer1/, layer2/ and the top-level scripts).</p><p>Code is released under the MIT License and data under CC BY 4.0 (see LICENSE and data/LICENSE).</p>",
   "upload_type": "dataset",
   "access_right": "open",
   "license": "cc-by-4.0",
   "creators": [
-    {"name": "Abdelghafar, Khaled A.", "affiliation": "Central Metallurgical Research and Development Institute (CMRDI), Egypt; Khalifa University, United Arab Emirates"},
-    {"name": "Aly, Hayam A.", "affiliation": "Central Metallurgical Research and Development Institute (CMRDI), Egypt"},
-    {"name": "Hakeem, Abbas S.", "affiliation": "King Fahd University of Petroleum and Minerals, Saudi Arabia"},
-    {"name": "Askar, Khalid A.", "affiliation": "Khalifa University, United Arab Emirates; Natural History Museum Abu Dhabi, United Arab Emirates"}
+    {
+      "name": "Abdelghafar, Khaled A.",
+      "affiliation": "Central Metallurgical Research and Development Institute (CMRDI), Egypt; Khalifa University, United Arab Emirates"
+    },
+    {
+      "name": "Aly, Hayam A.",
+      "affiliation": "Central Metallurgical Research and Development Institute (CMRDI), Egypt"
+    },
+    {
+      "name": "Hakeem, Abbas S.",
+      "affiliation": "King Fahd University of Petroleum and Minerals, Saudi Arabia"
+    },
+    {
+      "name": "Askar, Khalid A.",
+      "affiliation": "Khalifa University, United Arab Emirates; Natural History Museum Abu Dhabi, United Arab Emirates"
+    }
   ],
   "keywords": [
     "refractory high-entropy alloys",
@@ -19,5 +31,13 @@
     "electron localization function",
     "machine learning",
     "dataset"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.mtla.2026.102987",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    }
   ]
 }
